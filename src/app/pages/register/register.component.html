@@ -1,0 +1,83 @@
+<div class="auth-page">
+
+  <div class="auth-card">
+
+    <div class="auth-brand">
+      <div class="brand-icon">
+        <img src="/images/logofast.png" alt="logofast">
+      </div>
+    </div>
+
+    <h1 class="auth-title">Criar conta</h1>
+    <p class="auth-subtitle">Preencha os dados para se registrar</p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <div class="field">
+        <label for="name">Nome</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="Seu nome completo"
+          autocomplete="name"
+          [class.invalid]="name.invalid && name.touched"
+        />
+        @if (name.invalid && name.touched) {
+          <span class="field-error">Mínimo 2 caracteres</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="seu@email.com"
+          autocomplete="email"
+          [class.invalid]="email.invalid && email.touched"
+        />
+        @if (email.invalid && email.touched) {
+          <span class="field-error">Informe um e-mail válido</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Senha</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          autocomplete="new-password"
+          [class.invalid]="password.invalid && password.touched"
+        />
+        @if (password.invalid && password.touched) {
+          <span class="field-error">Mínimo 6 caracteres</span>
+        }
+      </div>
+
+      @if (errorMsg()) {
+        <div class="alert-error">{{ errorMsg() }}</div>
+      }
+
+      <button type="submit" class="btn-submit" [disabled]="loading()">
+        @if (loading()) {
+          <span class="spinner"></span>
+          Criando conta...
+        } @else {
+          Criar conta
+        }
+      </button>
+
+    </form>
+
+    <p class="auth-footer">
+      Já tem conta?
+      <a routerLink="/auth/login">Entrar</a>
+    </p>
+
+  </div>
+
+</div>

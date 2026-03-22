@@ -1,0 +1,110 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Colaboradores</h1>
+      <p class="page-subtitle">Gerencie os colaboradores da empresa</p>
+    </div>
+    <button class="btn-primary" (click)="openCreate()">+ Novo Colaborador</button>
+  </div>
+
+  @if (errorMsg()) {
+    <div class="alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading"><div class="spinner"></div></div>
+  } @else if (colaboradores().length === 0) {
+    <div class="empty-state">
+      <p>Nenhum colaborador cadastrado ainda.</p>
+      <button class="btn-primary" (click)="openCreate()">Adicionar colaborador</button>
+    </div>
+  } @else {
+    <div class="table-card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>ID</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of colaboradores(); track c.id) {
+            <tr>
+              <td>
+                <div class="colab-cell">
+                  <div class="avatar">{{ initials(c.name) }}</div>
+                  {{ c.name }}
+                </div>
+              </td>
+              <td class="id-cell">{{ c.id }}</td>
+              <td class="actions">
+                <button class="btn-icon" (click)="openEdit(c)" title="Editar">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="btn-icon btn-icon-danger" (click)="confirmDelete(c.id)" title="Excluir">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 4h10M5 4V2.5h4V4M5.5 6.5v4M8.5 6.5v4M3 4l.7 7.5h6.6L11 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>
+
+<!-- Modal: criar / editar -->
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEdit ? 'Editar colaborador' : 'Novo colaborador' }}</h2>
+        <button class="btn-close" (click)="closeForm()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="field">
+          <label>Nome completo</label>
+          <input type="text" formControlName="name" placeholder="Ex: João Silva"
+            autocomplete="off" [class.invalid]="nameCtrl.invalid && nameCtrl.touched" />
+          @if (nameCtrl.invalid && nameCtrl.touched) {
+            <span class="field-error">Mínimo 2 caracteres</span>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="formLoading">
+            @if (formLoading) { <span class="spinner-sm"></span> }
+            {{ isEdit ? 'Salvar' : 'Criar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Modal: confirmar exclusão -->
+@if (deletingId()) {
+  <div class="modal-backdrop" (click)="cancelDelete()">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Remover colaborador</h2>
+      </div>
+      <p class="delete-msg">Tem certeza? Esta ação não pode ser desfeita.</p>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="cancelDelete()">Cancelar</button>
+        <button class="btn-danger" (click)="doDelete()">Remover</button>
+      </div>
+    </div>
+  </div>
+}

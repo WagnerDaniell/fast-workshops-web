@@ -1,0 +1,48 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Gráficos</h1>
+      <p class="page-subtitle">Participação dos colaboradores nos workshops</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading"><div class="spinner"></div></div>
+  } @else {
+
+    <div class="charts-grid">
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h2 class="chart-title">Participação por colaborador</h2>
+          <p class="chart-subtitle">Quantidade de workshops que cada colaborador participou</p>
+        </div>
+        @if (totalPresencas === 0) {
+          <div class="chart-empty">Nenhuma presença registrada ainda.</div>
+        } @else {
+          <div class="chart-body">
+            <canvas #barCanvas></canvas>
+          </div>
+        }
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h2 class="chart-title">Colaboradores por workshop</h2>
+          <p class="chart-subtitle">Distribuição de presenças entre os workshops realizados</p>
+        </div>
+        @if (totalPresencas === 0) {
+          <div class="chart-empty">Nenhuma presença registrada ainda.</div>
+        } @else {
+          <div class="chart-body chart-body-pie">
+            <canvas #pieCanvas></canvas>
+          </div>
+        }
+      </div>
+
+    </div>
+
+  }
+
+</div>

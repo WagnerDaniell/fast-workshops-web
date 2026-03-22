@@ -1,0 +1,145 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Workshops</h1>
+      <p class="page-subtitle">Gerencie os workshops trimestrais</p>
+    </div>
+    <button class="btn-primary" (click)="openCreate()">
+      + Novo Workshop
+    </button>
+  </div>
+
+  @if (errorMsg()) {
+    <div class="alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading"><div class="spinner"></div></div>
+  } @else if (workshops().length === 0) {
+    <div class="empty-state">
+      <p>Nenhum workshop cadastrado ainda.</p>
+      <button class="btn-primary" (click)="openCreate()">Criar primeiro workshop</button>
+    </div>
+  } @else {
+    <div class="table-card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Data</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of workshops(); track w.id) {
+            <tr [class.selected]="selectedId() === w.id">
+              <td>
+                <button class="workshop-name" (click)="selectWorkshop(w.id)">
+                  {{ w.name }}
+                </button>
+              </td>
+              <td class="text-secondary">{{ w.date | date:'dd/MM/yyyy \'às\' HH:mm' }}</td>
+              <td>
+                <span class="badge" [class.badge-past]="isPast(w.date)" [class.badge-future]="!isPast(w.date)">
+                  {{ isPast(w.date) ? 'Realizado' : 'Em breve' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button class="btn-icon" (click)="openEdit(w)" title="Editar">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="btn-icon btn-icon-danger" (click)="confirmDelete(w.id)" title="Excluir">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 4h10M5 4V2.5h4V4M5.5 6.5v4M8.5 6.5v4M3 4l.7 7.5h6.6L11 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+
+            @if (selectedId() === w.id) {
+              <tr class="detail-row">
+                <td colspan="4">
+                  <app-workshop-detail [workshopId]="w.id" />
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>
+
+<!-- Modal: criar / editar workshop -->
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEdit ? 'Editar workshop' : 'Novo workshop' }}</h2>
+        <button class="btn-close" (click)="closeForm()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="field">
+          <label>Nome</label>
+          <input type="text" formControlName="name" placeholder="Ex: Workshop de Clean Code"
+            [class.invalid]="nameCtrl.invalid && nameCtrl.touched" />
+          @if (nameCtrl.invalid && nameCtrl.touched) {
+            <span class="field-error">Mínimo 3 caracteres</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Data e horário</label>
+          <input type="datetime-local" formControlName="date"
+            [class.invalid]="dateCtrl.invalid && dateCtrl.touched" />
+          @if (dateCtrl.invalid && dateCtrl.touched) {
+            <span class="field-error">Data é obrigatória</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Descrição</label>
+          <textarea formControlName="description" rows="3" placeholder="Descreva o tema do workshop..."
+            [class.invalid]="descCtrl.invalid && descCtrl.touched"></textarea>
+          @if (descCtrl.invalid && descCtrl.touched) {
+            <span class="field-error">Mínimo 10 caracteres</span>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="formLoading">
+            @if (formLoading) { <span class="spinner-sm"></span> }
+            {{ isEdit ? 'Salvar' : 'Criar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Modal: confirmar exclusão -->
+@if (deletingId()) {
+  <div class="modal-backdrop" (click)="cancelDelete()">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Remover workshop</h2>
+      </div>
+      <p class="delete-msg">Tem certeza? Esta ação não pode ser desfeita.</p>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="cancelDelete()">Cancelar</button>
+        <button class="btn-danger" (click)="doDelete()">Remover</button>
+      </div>
+    </div>
+  </div>
+}

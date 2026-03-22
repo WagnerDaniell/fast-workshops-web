@@ -1,0 +1,54 @@
+.page {
+  width: 100%;
+  max-width: 100%; 
+}
+
+.page-header { margin-bottom: 24px; }
+.page-title { font-size: 20px; font-weight: 500; color: #1a1a18; margin-bottom: 4px; }
+.page-subtitle { font-size: 13px; color: #6b6b66; }
+
+.loading { display: flex; justify-content: center; padding: 60px; }
+.spinner {
+  width: 22px; height: 22px;
+  border: 2px solid rgba(0,0,0,0.1);
+  border-top-color: #185FA5;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.chart-card-header { margin-bottom: 16px; }
+.chart-title { font-size: 14px; font-weight: 500; color: #1a1a18; margin-bottom: 4px; }
+.chart-subtitle { font-size: 12px; color: #9a9a94; }
+
+.chart-body {
+  height: 260px;
+  position: relative;
+}
+
+.chart-body canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.chart-body-pie { height: 240px; }
+
+.chart-empty {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 13px;
+  color: #9a9a94;
+}
