@@ -1,7 +1,6 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, inject, signal } from '@angular/core';
-import { WorkshopService } from '../../../core/services/workshop.service';
-import { ColaboradorService } from '../../../core/services/colaborador.service';
-import { Workshop, Colaborador } from '../../../core/models/workshop.model';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject, signal } from '@angular/core';
+import { ColaboradorStats, WorkshopStats } from '../../../core/models/stats.model';
+import { StatsService } from '../../../core/services/stats.service'
 import { Chart, registerables } from 'chart.js';
 import { forkJoin } from 'rxjs';
 
@@ -18,34 +17,25 @@ export class ChartsComponent implements OnInit, OnDestroy {
   @ViewChild('barCanvas') barCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('pieCanvas') pieCanvas!: ElementRef<HTMLCanvasElement>;
 
-  private ws = inject(WorkshopService);
-  private cs = inject(ColaboradorService);
+  private statsService = inject(StatsService);
 
-  workshops     = signal<Workshop[]>([]);
-  colaboradores = signal<Colaborador[]>([]);
-  loading       = signal(true);
+  colaboradoresStats = signal<ColaboradorStats[]>([]);
+  workshopsStats     = signal<WorkshopStats[]>([]);
+  loading            = signal(true);
 
   private barChart?: Chart;
   private pieChart?: Chart;
 
   ngOnInit() {
     forkJoin([
-      this.ws.getAll(),
-      this.cs.getAll()
+      this.statsService.getColaboradoresParticipacao(),
+      this.statsService.getWorkshopsParticipacao()
     ]).subscribe({
-      next: ([workshops, colaboradores]) => {
-        // para cada workshop busca o detalhe com colaboradores, também em paralelo
-        const detalhes$ = workshops.map(w => this.ws.getById(w.id));
-
-        forkJoin(detalhes$).subscribe({
-          next: detalhados => {
-            this.workshops.set(detalhados);
-            this.colaboradores.set(colaboradores);
-            this.loading.set(false);
-            setTimeout(() => this.buildCharts(), 80);
-          },
-          error: () => this.loading.set(false)
-        });
+      next: ([colaboradores, workshops]) => {
+        this.colaboradoresStats.set(colaboradores);
+        this.workshopsStats.set(workshops);
+        this.loading.set(false);
+        setTimeout(() => this.buildCharts(), 80);
       },
       error: () => this.loading.set(false)
     });
@@ -65,25 +55,16 @@ export class ChartsComponent implements OnInit, OnDestroy {
     if (!this.barCanvas) return;
     this.barChart?.destroy();
 
-    const counts: Record<string, number> = {};
-    this.colaboradores().forEach(c => { counts[c.id] = 0; });
-    this.workshops().forEach(w =>
-      (w.colaboradores ?? []).forEach(c => { counts[c.id] = (counts[c.id] ?? 0) + 1; })
-    );
-
-    const sorted = this.colaboradores()
-      .map(c => ({ name: c.name, count: counts[c.id] ?? 0 }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 10);
+    const data = this.colaboradoresStats().slice(0, 10);
 
     this.barChart = new Chart(this.barCanvas.nativeElement, {
       type: 'bar',
       data: {
-        labels: sorted.map(c => c.name),
+        labels: data.map(c => c.name),
         datasets: [{
           label: 'Workshops participados',
-          data: sorted.map(c => c.count),
-          backgroundColor: sorted.map((_, i) => `rgba(24, 95, 165, ${1 - i * 0.07})`),
+          data: data.map(c => c.totalWorkshops),
+          backgroundColor: data.map((_, i) => `rgba(24, 95, 165, ${1 - i * 0.07})`),
           borderRadius: 6,
           borderSkipped: false
         }]
@@ -107,18 +88,18 @@ export class ChartsComponent implements OnInit, OnDestroy {
     if (!this.pieCanvas) return;
     this.pieChart?.destroy();
 
-    const past = this.workshops().filter(w => (w.colaboradores?.length ?? 0) > 0);
-    if (!past.length) return;
+    const data = this.workshopsStats().filter(w => w.totalColaboradores > 0);
+    if (!data.length) return;
 
     const palette = ['#185FA5', '#1D9E75', '#BA7517', '#D85A30', '#534AB7', '#639922', '#A32D2D', '#0F6E56'];
 
     this.pieChart = new Chart(this.pieCanvas.nativeElement, {
       type: 'doughnut',
       data: {
-        labels: past.map(w => w.name),
+        labels: data.map(w => w.name),
         datasets: [{
-          data: past.map(w => w.colaboradores!.length),
-          backgroundColor: past.map((_, i) => palette[i % palette.length]),
+          data: data.map(w => w.totalColaboradores),
+          backgroundColor: data.map((_, i) => palette[i % palette.length]),
           borderWidth: 2,
           borderColor: '#ffffff',
           hoverOffset: 6
@@ -139,7 +120,7 @@ export class ChartsComponent implements OnInit, OnDestroy {
     });
   }
 
-  get totalPresencas() {
-    return this.workshops().reduce((s, w) => s + (w.colaboradores?.length ?? 0), 0);
+  get totalPresencas(): number {
+    return this.workshopsStats().reduce((s, w) => s + w.totalColaboradores, 0);
   }
 }

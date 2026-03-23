@@ -28,7 +28,7 @@ Interface web para rastreamento de participação nos workshops trimestrais da F
 | **@Input com OnChanges** | Comunicação pai → filho no `workshop-detail` |
 | **@ViewChild** | Acesso ao canvas do Chart.js após renderização |
 | **Control Flow syntax** | `@if`, `@for`, `@else` no lugar de `*ngIf` e `*ngFor` |
-| **forkJoin** | Requisições paralelas nos gráficos — busca todos os detalhes de workshops simultaneamente |
+| **forkJoin** | Requisições paralelas nos gráficos — busca stats de colaboradores e workshops simultaneamente |
 
 ---
 
@@ -100,7 +100,8 @@ src/app/
 │   ├── services/
 │   │   ├── auth.service.ts        # login, register, logout, token
 │   │   ├── workshop.service.ts    # CRUD workshops + presença
-│   │   └── colaborador.service.ts # CRUD colaboradores
+│   │   ├── colaborador.service.ts # CRUD colaboradores
+│   │   └── stats.service.ts 
 │   ├── interceptors/
 │   │   └── auth.interceptor.ts    # injeta Bearer token automaticamente
 │   └── guards/
@@ -149,8 +150,9 @@ src/app/
 ### Gráficos
 - **Barras** — quantidade de workshops que cada colaborador participou
 - **Donut** — distribuição de colaboradores por workshop
-- Utiliza `forkJoin` do RxJS para buscar workshops e colaboradores em paralelo, 
-  combinando com `GET /workshops/:id` de cada workshop para montar os dados de presença
+- Consome `GET /api/v1/stats/colaboradores-participacao` e 
+  `GET /api/v1/stats/workshops-participacao` em paralelo via `forkJoin`,
+  eliminando o problema de N+1 requests que existia anteriormente
 
 ---
 
